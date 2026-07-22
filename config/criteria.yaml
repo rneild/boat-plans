@@ -1,0 +1,46 @@
+# Boat Research Framework — Scoring Configuration
+# Edit weights and thresholds, then re-run: python src/screener.py
+
+data:
+  mono_source: data/boatdata.json
+  cat_source: data/catdata.json   # comment out if catdata.json not yet fetched
+
+filters:
+  loa_min: 38.0
+  loa_max: 50.0
+  capsize_ratio_max: 2.0
+  hull_types:
+    - mono
+    - multi
+
+scoring:
+  # Weights must sum to 1.0
+  # Missing criteria are skipped and remaining weights redistributed proportionally
+  weights:
+    comfort_ratio:   0.25   # Ted Brewer comfort ratio (higher = better motion at sea)
+    disp_len_ratio:  0.25   # Displacement/Length ratio (higher = better offshore)
+    bal_disp_ratio:  0.20   # Ballast/Displacement % (higher = stiffer, better stability)
+    sa_disp_ratio:   0.15   # Sail Area/Displacement (sweet spot scoring)
+    min_draft:       0.10   # Minimum available draft in feet (lower = better anchorage access)
+    first_built:     0.05   # Production era (newer = small bonus)
+
+  sa_disp_sweet_spot: 17.0  # Center of SA/D sweet spot for offshore passage-making
+                             # Increase toward 20 if you want more performance bias
+                             # Decrease toward 15 if you prefer heavier-air boat
+
+  # Minimum fraction of original total weight that must have data for a score to be
+  # considered reliable. Boats below this threshold are listed separately.
+  # 0.50 = at least 50% of weight criteria must have data (e.g. comfort + D/L = 50%)
+  min_coverage: 0.50
+
+  # Sanity bounds — values outside these are treated as missing/bad data
+  sanity:
+    comfort_ratio_max: 80.0      # anything above is a data error
+    disp_len_ratio_max: 600.0    # D/L above 600 is impossible for a sailboat
+    bal_disp_ratio_max: 70.0     # ballast ratio above 70% is a data error
+    sa_disp_ratio_max: 50.0      # SA/D above 50 is a data error
+
+output:
+  reports_dir: reports
+  top_n: 40        # Rows in shortlist table
+  cards_n: 20      # Per-boat detail card files to generate
